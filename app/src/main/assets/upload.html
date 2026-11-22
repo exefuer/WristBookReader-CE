@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件传输</title>
+    <style>
+        body { font-family: sans-serif; padding: 24px; background: #f5f5f5; }
+        h2 { color: #333; }
+        input[type=file] { margin: 16px 0; }
+        button { padding: 12px 24px; font-size: 16px; background: #6750A4; color: white; border: none; border-radius: 8px; }
+        #status { margin-top: 16px; color: #666; white-space: pre-line; }
+    </style>
+</head>
+<body>
+<h2>发送文件到手表</h2>
+<input type="file" id="fileInput">
+<br>
+<button onclick="upload()">上传</button>
+<div id="status"></div>
+<script>
+    function upload() {
+        const file = document.getElementById('fileInput').files[0];
+        if (!file) { document.getElementById('status').innerText = '请选择文件'; return; }
+        const formData = new FormData();
+        // 用 encodeURIComponent 把文件名编码成纯 ASCII，避免中文名在 multipart 中被服务端按错误 charset 误解码
+        formData.append('filename', encodeURIComponent(file.name));
+        formData.append('file', file);
+        document.getElementById('status').innerText = '上传中...';
+        fetch('/', { method: 'POST', body: formData })
+            .then(r => r.text())
+            .then(t => document.getElementById('status').innerText = t)
+            .catch(e => document.getElementById('status').innerText = '上传失败：' + e);
+    }
+</script>
+</body>
+</html>

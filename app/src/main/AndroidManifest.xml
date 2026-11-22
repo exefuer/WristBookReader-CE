@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+    <uses-permission android:name="com.chuanhzi.whizuku.permission.API_V23" />
+
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+
+    <!-- 全盘文件访问：Wear OS 4+ 需通过 ADB 授予（appops） -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+
+    <!-- Android 12 及以下的旧版存储权限（Wear OS 3 及以下） -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- 网络访问 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 获取 Wi-Fi 状态（部分设备需要） -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Wear 端建议添加局域网访问权限 -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/icon"
+        android:label="@string/app_name"
+        android:requestLegacyExternalStorage="true"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault">
+
+        <service
+            android:name=".complication.MainComplicationService"
+            android:exported="true"
+            android:label="@string/complication_label"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="3600" />
+        </service>
+
+        <service
+            android:name=".tile.MainTileService"
+            android:exported="true"
+            android:label="@string/tile_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview" />
+        </service>
+
+        <!-- 腕启小组件：书架 -->
+        <service
+            android:name=".widget.BookshelfWidgetService"
+            android:exported="true"
+            android:label="书架小组件">
+            <intent-filter>
+                <action android:name="com.exefuer.wearlauncher.widget.WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="com.exefuer.wearlauncher.widget.API_VERSION"
+                android:value="1" />
+            <meta-data
+                android:name="com.exefuer.wearlauncher.widget.DISPLAY_NAME"
+                android:value="书架" />
+        </service>
+
+        <!-- FileProvider：FilesActivity 用它把 File 安全地转成 content:// Uri 交给 MainActivity -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- 可选依赖：Wear 上有，手机上没有，设为 false 才能装到手机 -->
+        <uses-library
+            android:name="com.google.android.wearable"
+            android:required="false" />
+        <uses-library
+            android:name="wear-sdk"
+            android:required="false" />
+        <!--
+               Set to true if your app is Standalone, that is, it does not require the handheld
+               app to run.
+        -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <activity
+            android:name=".presentation.MenuActivity"
+            android:exported="true"
+            android:taskAffinity=""
+        />
+
+        <activity
+            android:name=".presentation.MainActivity"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/MainActivityTheme.Starting">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".presentation.FilesActivity"
+            android:exported="false"
+            android:taskAffinity="" />
+
+        <!--
+            腕启小组件会从**另一个应用**启动这些界面，所以必须 exported。
+            BookshelfActivity 只展示书架列表；
+            BookOpenActivity 只接受书架内的 book id（内部查 BookRepository，查不到就 finish）。
+            因此 BookActivity 本身保持不导出，外部无法凭任意路径打开任意文件。
+        -->
+        <activity android:name=".presentation.BookshelfActivity"
+            android:exported="true"
+            android:taskAffinity=""/>
+
+        <activity
+            android:name=".presentation.BookOpenActivity"
+            android:exported="true"
+            android:taskAffinity="" />
+
+        <activity
+            android:name=".presentation.FileTransferActivity"
+            android:exported="false"
+            android:taskAffinity="" />
+
+        <activity
+            android:name=".presentation.DisplaySettingsActivity"
+            android:exported="false"
+            android:taskAffinity="" />
+
+        <activity
+            android:name=".presentation.AboutActivity"
+            android:exported="false"
+            android:taskAffinity="" />
+
+        <activity
+            android:name=".presentation.BookActivity"
+            android:exported="false"
+            android:taskAffinity="" />
+    </application>
+
+</manifest>
