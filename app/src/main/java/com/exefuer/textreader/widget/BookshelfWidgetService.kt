@@ -13,7 +13,7 @@ import com.exefuer.wearlauncher.widgetapi.widgetInfo
  * 腕启（com.exefuer.wearlauncher）书架小组件。
  *
  * 在腕启表盘右滑的小组件页里显示书架：
- * 顶部「藏书」，下面只保留「最近阅读」那本书和「全部书籍」入口。
+ * 顶部「藏书」，下面只保留「最近阅读」那本书和「全部书籍」入口，卡片用羊皮纸配色。
  * 点最近的书 → 经 BookOpenActivity 校验 book id 后进 BookActivity；点「全部书籍」→ 打开书架。
  * 回调运行在 binder 线程，只做 SharedPreferences 读取这类轻量操作。
  *
@@ -73,6 +73,10 @@ class BookshelfWidgetService : WatchWidgetProvider() {
         target: String? = null,
         targetExtras: List<Pair<String, String>> = emptyList(),
     ): WidgetContent = widgetContent {
+        // 羊皮纸配色：暖米色渐变 + 深棕文字（浅底必须显式设 contentColor，否则白字看不清）
+        background("gradient:#F5E6C8,#E8D5AE,90")
+        contentColor("#4A3826")
+        accent = "#8C6B4F"
         stat("藏书")
         divider()
         val recent = books.maxByOrNull { it.lastReadAt }
