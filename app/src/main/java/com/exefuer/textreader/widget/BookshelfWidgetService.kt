@@ -27,6 +27,7 @@ class BookshelfWidgetService : WatchWidgetProvider() {
         widget(
             id = WIDGET_ID,
             title = "书架",
+            icon = "res:drawable/icon",
             refreshSeconds = 60,
         )
     }
