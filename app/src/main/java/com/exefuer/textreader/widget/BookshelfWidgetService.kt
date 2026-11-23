@@ -12,8 +12,9 @@ import com.exefuer.wearlauncher.widgetapi.widgetInfo
 /**
  * 腕启（com.exefuer.wearlauncher）书架小组件。
  *
- * 在腕启表盘右滑的小组件页里显示书架藏书：
- * 点书名 → 经 BookOpenActivity 校验 book id 后进 BookActivity，点「查看全部」→ 打开书架。
+ * 在腕启表盘右滑的小组件页里显示书架：
+ * 顶部「藏书」，下面只保留「最近阅读」那本书和「全部书籍」入口。
+ * 点最近的书 → 经 BookOpenActivity 校验 book id 后进 BookActivity；点「全部书籍」→ 打开书架。
  * 回调运行在 binder 线程，只做 SharedPreferences 读取这类轻量操作。
  *
  * 两条协议约定（否则会出现"点了没反应 / 卡片闪空"）：
@@ -26,7 +27,6 @@ class BookshelfWidgetService : WatchWidgetProvider() {
         widget(
             id = WIDGET_ID,
             title = "书架",
-            icon = "emoji:📚",
             refreshSeconds = 60,
         )
     }
@@ -65,27 +65,23 @@ class BookshelfWidgetService : WatchWidgetProvider() {
         runCatching { BookRepository.list(this) }.getOrDefault(emptyList())
 
     /**
-     * 书架内容；[target] 非空时附带跳转目标（内容与 open 一起返回，卡片不会闪空）。
+     * 书架内容：顶部只显示「藏书」，下面只保留「最近阅读」和「全部书籍」两行；
+     * [target] 非空时附带跳转目标（内容与 open 一起返回，卡片不会闪空）。
      */
     private fun shelfContent(
         books: List<Book>,
         target: String? = null,
         targetExtras: List<Pair<String, String>> = emptyList(),
     ): WidgetContent = widgetContent {
-        if (books.isEmpty()) {
+        stat("藏书")
+        divider()
+        val recent = books.maxByOrNull { it.lastReadAt }
+        if (recent == null) {
             text("书架还是空的", muted = true)
-            text("先在应用里打开一本小说吧", muted = true)
             row("open_app", "打开应用", "›")
         } else {
-            stat("${books.size} 本", "书架藏书")
-            divider()
-            books.take(MAX_ROWS).forEach { book ->
-                row(bookRowId(book), book.title, "›")
-            }
-            if (books.size > MAX_ROWS) {
-                text("还有 ${books.size - MAX_ROWS} 本…", muted = true)
-            }
-            row("open_shelf", "查看全部", "›")
+            row(bookRowId(recent), recent.title, "›")
+            row("open_shelf", "全部书籍", "›")
         }
         if (target != null) {
             open(target, null, null, *targetExtras.toTypedArray())
@@ -97,7 +93,6 @@ class BookshelfWidgetService : WatchWidgetProvider() {
     private companion object {
         const val WIDGET_ID = "bookshelf"
         const val PKG = "com.exefuer.textreader"
-        const val MAX_ROWS = 4
         const val BOOK_ROW_PREFIX = "book:"
     }
 }
