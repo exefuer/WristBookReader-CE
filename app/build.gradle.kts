@@ -16,8 +16,8 @@ android {
         applicationId = "com.exefuer.textreader"
         minSdk = 29
         targetSdk = 29
-        versionCode = 3
-        versionName = "3"
+        versionCode = 4
+        versionName = "KitKat"
 
     }
 
