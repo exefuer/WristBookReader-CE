@@ -1,21 +1,22 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# ---- R8 / ProGuard 规则 ----
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# 保留行号与注解，便于崩溃栈定位、反射读取
+-keepattributes *Annotation*,Signature,SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Shizuku：通过反射与 AIDL 跨进程，类名/方法名不能被混淆
+-keep class rikka.shizuku.** { *; }
+-keep class moe.shizuku.** { *; }
+-keep class com.chuanhzi.whizuku.** { *; }
+-dontwarn rikka.shizuku.**
+-dontwarn moe.shizuku.**
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# 腕启小组件协议：AIDL Stub/Proxy 与 binder 回调按固定 transaction 调用
+-keep class com.exefuer.wearlauncher.widgetapi.** { *; }
+
+# cnwearoverlay 运行时：字节码插桩后由生成的调用点直接引用
+-keep class cc.star0.wear.lib.cnwearoverlay.runtime.** { *; }
+
+# NanoHTTPD 由应用继承，保留其公开/受保护成员
+-keep class fi.iki.elonen.NanoHTTPD { *; }
+-keepclassmembers class fi.iki.elonen.NanoHTTPD$* { *; }

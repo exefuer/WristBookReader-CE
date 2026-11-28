@@ -1,30 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-
-    <!-- 圆形背景：填充灰色，深灰描边 -->
-    <path
-        android:pathData="M12,2.5 A9.5,9.5 0 1,0 12,21.5 A9.5,9.5 0 1,0 12,2.5 Z"
-        android:fillColor="#616161"
-        android:strokeColor="#616161"
-        android:strokeWidth="1" />
-
-    <!-- 内接圆角正方形：填充白色，深灰描边，圆角半径2 -->
-    <path
-        android:pathData="M7.2825,5.2825 L16.7175,5.2825 A2,2 0 0 1 18.7175,7.2825 L18.7175,16.7175 A2,2 0 0 1 16.7175,18.7175 L7.2825,18.7175 A2,2 0 0 1 5.2825,16.7175 L5.2825,7.2825 A2,2 0 0 1 7.2825,5.2825 Z"
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#00FFFFFF"
-        android:strokeWidth="0.5" />
-
-    <!-- 正方形内三条横向线段：上下对称排列，不触碰正方形描边 -->
-    <path
-        android:pathData="M8.5,9 L15.5,9 M8.5,12 L15.5,12 M8.5,15 L15.5,15"
-        android:strokeColor="#4D4D4D"
-        android:strokeWidth="1.5"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000" />
-
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#5D5D5D" android:pathData="M2,50a48,48 0 0 1 96,0a48,48 0 0 1 -96,0z"/>
+    <path android:fillColor="#FFF" android:pathData="M35,25h30a10,10 0 0 1 10,10v30a10,10 0 0 1 -10,10h-30a10,10 0 0 1 -10,-10v-30a10,10 0 0 1 10,-10z"/>
+    <path android:strokeColor="#5D5D5D" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M39,40h22M39,50h22M39,60h22"/>
 </vector>
